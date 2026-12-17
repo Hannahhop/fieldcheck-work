@@ -10,8 +10,16 @@ def ndvi_value(red, nir, quality):
     # Move the calculation from archive/analysis.py here; return its value.
     # Preserve its existing numerical behavior for now, including its defects.
 
+    if quality not in (0, 1):
+        raise ValueError(f"Unknown quality code: {quality}")
+    if quality != 0:
+        return float("nan")
+    if not math.isfinite(red) or not math.isfinite(nir):
+        return float("nan")
+    if not (0 <= red <= 1 and 0 <= nir <= 1):
+        return float("nan")
     if red + nir == 0:
-        value = float("nan")
+        return float("nan")
     else:
         value = (nir - red) / (nir + red)
     
@@ -23,6 +31,7 @@ def ndvi(red, nir, quality):
     red = np.asarray(red, dtype=float)
     nir = np.asarray(nir, dtype=float)
     quality = np.asarray(quality)
+
     if red.ndim != 1 or nir.shape != red.shape or quality.shape != red.shape:
         raise ValueError("red, nir, and quality must be equally shaped 1-D arrays")
     result = []
@@ -46,8 +55,8 @@ def summarize(values):
     for value in values:
         if math.isfinite(value):
             valid_values.append(value)
-
-    n = sum(value != 0 for value in valid_values)
+    #n = sum(value != 0 for value in valid_values)
+    n = len(valid_values)
 
     mean = sum(valid_values) / len(valid_values) if valid_values else None
 
