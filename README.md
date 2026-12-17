@@ -27,70 +27,79 @@ The main calculation functions are located in src/fieldcheck/core.py.
 
 ## Setup, tests and CLI commands
 
+# Setup
+Requirements:
+
+    Python
+    uv
+
+Install the project dependencies using the lockfile:
+uv sync --locked
+
 # Installation
 Install the package in editable mode:
 python -m pip install -e .
 
 # Tests
-Run the automated tests:
-python -m pytest
+Run the complete test suite:
+uv run --locked pytest -q
 
-The current test suite contains one test, which passes successfully.
+The tests cover:
 
-# CLI usage
+    Positive, negative and zero NDVI values
+    Invalid quality codes
+    Non-finite band values
+    Out-of-range band values
+    Zero denominator
+    Summary calculations
 
-Display the available CLI options:
-fieldcheck --help
 
-Run an analysis:
-fieldcheck data/tiny.csv --output report.json --verbose
+# Run the analysis
 
-The CLI successfully processes the input CSV file and writes the JSON report.
+Analyze the example CSV file:
+uv run --locked fieldcheck data/tiny.csv --output reports/fresh.json
 
-## Current observed result
-INFO: Wrote report.json (5/8 valid)
+Inspect individual observations:
+uv run --locked python examples/inspect_rows.py
 
-Expected correct result
-Total observations: 8
-Usable observations: 4
-Mean NDVI: 0.25
+# Measurement rules
 
-## Known defects
+An observation is usable when:
 
-The current implementation reports five valid observations instead of four because the original summary logic does not implement all measurement usability criteria.
+    Quality equals 0.
+    Red and NIR are finite numbers.
+    Both bands are within the interval [0, 1].
+    The sum of Red and NIR is greater than zero.
 
-The remaining defects include:
+Quality code 1 excludes an observation. Unknown quality codes raise a ValueError.
 
-Missing quality filtering (quality == 0).
-Missing finite-value and band-range validation.
-Incorrect valid-value counting because zero-valued NDVI observations are excluded.
+The NDVI calculation is:
+NDVI=NIR−RedNIR+Red
 
-The calculation and summary functions have been extracted into src/fieldcheck/core.py. The package structure improves modularity, reusability and testability compared with the original standalone script.
+Invalid observations return NaN.
 
-## Engineering improvements since Lab 1
-Compared with the original standalone script, the following engineering improvements have been introduced:
+# Expected result
 
-    Modularity: The NDVI calculation and summary logic are separated into individual functions.
-    Reusability: Functions can be imported and reused by other Python scripts.
-    Testability: Individual functions can be tested independently.
-    Package structure: The code is organized into a reusable Python package with a src/ layout.
-    Separation of concerns: Calculation logic is separated from data loading and command-line execution.
+For data/tiny.csv:
+Metric	Expected result
+Total observations	8
+Usable observations	4
+Mean NDVI	0.25
 
-Further improvements should include input validation, correct quality filtering, improved file handling and more comprehensive automated tests.
+# Fresh clone verification
 
-{
-  "python": "3.12.11",
-  "executable": "D:\\data\\02_Aufgabenpakete\\02_Promotion\\DLR\\GraduateProgram\\Software_Engineering\\research-software-participant-kit\\fieldcheck-work\\.venv\\Scripts\\python.exe",
-  "in_virtual_environment": true,
-  "packages": {
-    "fieldcheck-workshop": "0.1.0",
-    "numpy": "2.5.4",
-    "pytest": "9.2.0",
-    "ruff": "0.17.4"
-  },
-  "sha256": {
-    "pyproject.toml": "b7fb86bfde8a42cabf6d1e0951de4860130530b75f2549a848c6c1ee3afffe7d",
-    "uv.lock": "def123aecb6ca900f0fc3a7c651ff0ef5300e5a4f0898151a377b44611fec159",
-    "data/tiny.csv": "72415845c44182941c2655807f28698805dc56c4632dc4e7b7b893fc25b4a205"
-  }
-}
+To verify the project independently:
+powershell
+
+git clone . ../fieldcheck-check
+cd ../fieldcheck-check
+uv sync --locked
+uv run --locked pytest -q
+uv run --locked fieldcheck data/tiny.csv --output reports/fresh.json
+git rev-parse HEAD
+
+The fresh clone should install successfully, pass all tests and produce a report with:
+
+    n_total: 8
+    n_valid: 4
+    mean_ndvi: approximately 0.25
