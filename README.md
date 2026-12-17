@@ -1,6 +1,7 @@
+## Content
 FieldCheck is a small Python package for calculating and summarizing NDVI (Normalized Difference Vegetation Index) measurements from red and near-infrared (NIR) band values.
 
-1. Project structure
+## Project structure
 
 fieldcheck-work/
 ├── README.md
@@ -24,80 +25,49 @@ The main calculation functions are located in src/fieldcheck/core.py.
     data/tiny.csv contains the sample measurement data.
     tests/ contains automated tests.
 
+## Setup, tests and CLI commands
 
-2. Setup and installation
-
-Create a virtual environment:
-python -m venv .venv
-
-Activate it on Windows:
-.venv\Scripts\Activate.ps1
-
+# Installation
 Install the package in editable mode:
 python -m pip install -e .
 
-3. Test and execution commands
-
+# Tests
 Run the automated tests:
 python -m pytest
 
-Run the baseline comparison example:
-python examples/compare_baseline.py
+The current test suite contains one test, which passes successfully.
 
-Display the CLI help, if the CLI entry point is configured:
+# CLI usage
+
+Display the available CLI options:
 fieldcheck --help
 
-All commands should be executed from the project root directory.
+Run an analysis:
+fieldcheck data/tiny.csv --output report.json --verbose
 
-4. NDVI calculation and expected result
+The CLI successfully processes the input CSV file and writes the JSON report.
 
-The NDVI calculation is implemented in src/fieldcheck/core.py.
+## Current observed result
+INFO: Wrote report.json (5/8 valid)
 
-The formula is:
-NDVI = (NIR - Red) / (NIR + Red)
-
-A measurement is considered usable if:
-
-    Quality equals 0.
-    Red and NIR values are finite.
-    Both band values are within the range [0, 1].
-    The sum of Red and NIR is greater than zero.
-
-For the supplied dataset data/tiny.csv, the expected correct result is:
-text
-
+Expected correct result
 Total observations: 8
 Usable observations: 4
 Mean NDVI: 0.25
 
-5. Supplied components
+## Known defects
 
-The exercise provides the initial project structure, sample CSV dataset, package interface and supporting CLI/example code.
+The current implementation reports five valid observations instead of four because the original summary logic does not implement all measurement usability criteria.
 
-The calculation was extracted from the original standalone analysis script into reusable functions:
+The remaining defects include:
 
-    ndvi_value() contains the calculation for one observation.
-    summarize() contains the filtering, counting and mean calculation.
+Missing quality filtering (quality == 0).
+Missing finite-value and band-range validation.
+Incorrect valid-value counting because zero-valued NDVI observations are excluded.
 
-The supplied function interfaces and boundaries help separate the calculation logic from the command-line interface.
+The calculation and summary functions have been extracted into src/fieldcheck/core.py. The package structure improves modularity, reusability and testability compared with the original standalone script.
 
-6. Known defects
-
-The current implementation still preserves some defects from the original script:
-
-    Missing quality filtering: Observations with quality equal to 1 are not yet excluded.
-    Missing range validation: Red and NIR values outside [0, 1] are not rejected.
-    Incorrect valid count: The summary counts non-zero NDVI values instead of all usable observations.
-    Incomplete measurement validation: The summary only checks whether NDVI values are finite and does not implement all measurement usability criteria.
-
-These defects can lead to incorrect summary statistics.
-
-Original tiny-data behavior preserved: total=8 valid=5 mean=0.183333
-This preserves known defects. It does not establish a correct analysis
-
-The expected result of 8 total observations, 4 usable observations and a mean NDVI of 0.25 represents the target behavior after these defects are corrected.
-
-7. Engineering improvements since Lab 1
+## Engineering improvements since Lab 1
 Compared with the original standalone script, the following engineering improvements have been introduced:
 
     Modularity: The NDVI calculation and summary logic are separated into individual functions.
