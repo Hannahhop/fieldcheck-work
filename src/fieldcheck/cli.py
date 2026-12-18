@@ -1,4 +1,3 @@
-
 """Command-line boundary: parse, read, calculate, record provenance, report."""
 
 import argparse
@@ -18,9 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description="Summarize synthetic reflectance CSV"
-    )
+    parser = argparse.ArgumentParser(description="Summarize synthetic reflectance CSV")
     parser.add_argument("input", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verbose", action="store_true")
@@ -48,9 +45,7 @@ def main(argv=None):
         if report["n_valid"] == 0:
             raise ValueError("need at least 1 valid observations")
 
-        report["input_sha256"] = hashlib.sha256(
-            args.input.read_bytes()
-        ).hexdigest()
+        report["input_sha256"] = hashlib.sha256(args.input.read_bytes()).hexdigest()
 
         report["versions"] = {
             "python": platform.python_version(),
@@ -59,9 +54,7 @@ def main(argv=None):
         }
 
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n"
-        )
+        args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
     except (OSError, ValueError) as exc:
         logger.error("%s", exc)
