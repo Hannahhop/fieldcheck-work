@@ -1,0 +1,22 @@
+stages:
+  - checks
+
+checks:
+  stage: checks
+  image: python:3.12
+
+  before_script:
+    - python -m pip install uv==0.13.7
+
+  script:
+    - uv run --locked python scripts/check_project.py
+
+  artifacts:
+    when: always
+    paths:
+      - reports/
+      - api-docs/
+      - dist/
+    reports:
+      junit: reports/tests.xml
+    expire_in: 1 week
