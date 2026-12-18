@@ -1,17 +1,24 @@
 
 name: checks
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
 permissions:
-contents: read
+  contents: read
+
 jobs:
-test:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v7.0.1
-- uses: astral-sh/setup-uv@v9.0.0
-with:
-version: "0.13.7"
-python-version: "3.12"
-- run: >-
-uv run --locked python
-scripts/check_project.py
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "latest"
+          python-version: "3.12"
+
+      - name: Run project checks
+        run: uv run --locked python scripts/check_project.py
