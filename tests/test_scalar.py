@@ -60,3 +60,30 @@ def test_zero_sum():
 def test_unknown_quality_code():
     with pytest.raises(ValueError):
         ndvi_value(0.2, 0.8, 2)
+
+
+# 7. Grenzwerte 0 und 1
+@pytest.mark.parametrize(
+    "red, nir, expected",
+    [
+        (0.0, 1.0, 1.0),
+        (1.0, 0.0, -1.0),
+        (1.0, 1.0, 0.0),
+    ],
+)
+def test_boundary_values(red, nir, expected):
+    assert ndvi_value(red, nir, 0) == pytest.approx(expected)
+
+def test_negative_infinity():
+    assert math.isnan(ndvi_value(float("-inf"), 0.4, 0))
+
+
+@pytest.mark.parametrize("quality", [-1, 2, 99])
+def test_invalid_quality_codes(quality):
+    with pytest.raises(ValueError):
+        ndvi_value(0.2, 0.8, quality)
+
+
+def test_very_small_valid_values():
+    result = ndvi_value(0.000001, 0.000003, 0)
+    assert result == pytest.approx(0.5)
