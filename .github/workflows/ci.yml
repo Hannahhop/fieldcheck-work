@@ -22,3 +22,6 @@ jobs:
 
       - name: Run project checks
         run: uv run --locked python scripts/check_project.py
+
+      - name: Run pytest
+        run: uv run --locked pytest -v
