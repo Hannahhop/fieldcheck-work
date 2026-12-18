@@ -1,5 +1,5 @@
-
 import math
+
 import pytest
 
 from fieldcheck.core import ndvi_value
@@ -9,9 +9,9 @@ from fieldcheck.core import ndvi_value
 @pytest.mark.parametrize(
     "red, nir, expected",
     [
-        (0.2, 0.6, 0.5),    # positive
-        (0.6, 0.2, -0.5),   # negative
-        (0.3, 0.3, 0.0),    # zero
+        (0.2, 0.6, 0.5),  # positive
+        (0.6, 0.2, -0.5),  # negative
+        (0.3, 0.3, 0.0),  # zero
     ],
 )
 def test_usable_values(red, nir, expected):
@@ -73,6 +73,7 @@ def test_unknown_quality_code():
 )
 def test_boundary_values(red, nir, expected):
     assert ndvi_value(red, nir, 0) == pytest.approx(expected)
+
 
 def test_negative_infinity():
     assert math.isnan(ndvi_value(float("-inf"), 0.4, 0))

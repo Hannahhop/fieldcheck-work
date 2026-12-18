@@ -6,7 +6,53 @@ import numpy as np
 
 
 def ndvi_value(red, nir, quality):
-    """Lab 2: extract the script's calculation for one observation."""
+    """Calculate the NDVI for a single reflectance observation.
+
+    The Normalized Difference Vegetation Index (NDVI) is calculated
+    using red and near-infrared (NIR) reflectance values:
+
+        NDVI = (NIR - Red) / (NIR + Red)
+
+    A measurement is usable only if its quality code is 0, both
+    reflectance values are finite and within [0, 1], and their sum
+    is greater than zero.
+
+    Parameters
+    ----------
+    red : float
+        Red-band reflectance. Must be finite and within [0, 1].
+    nir : float
+        Near-infrared (NIR) reflectance. Must be finite and within [0, 1].
+    quality : int
+        Quality flag. 0 indicates a usable observation;
+        1 indicates an excluded observation. Other codes are rejected.
+
+    Returns
+    -------
+    float
+        Calculated NDVI value in the range [-1, 1] for a usable
+        observation. Returns NaN if the observation is invalid
+        or excluded by its quality flag.
+
+    Raises
+    ------
+    ValueError
+        If the quality code is neither 0 nor 1.
+
+    Examples
+    --------
+    >>> ndvi_value(0.2, 0.6, 0)
+    0.5
+    >>> ndvi_value(0.6, 0.2, 0)
+    -0.5
+    >>> ndvi_value(0.3, 0.3, 0)
+    0.0
+    >>> math.isnan(ndvi_value(0.0, 0.0, 0))
+    True
+    >>> math.isnan(ndvi_value(0.2, 0.6, 1))
+    True
+    """
+
     # Move the calculation from archive/analysis.py here; return its value.
     # Preserve its existing numerical behavior for now, including its defects.
 
@@ -22,7 +68,7 @@ def ndvi_value(red, nir, quality):
         return float("nan")
     else:
         value = (nir - red) / (nir + red)
-    
+
     return value
 
 
@@ -50,12 +96,12 @@ def summarize(values):
     # Move the finite-value loop and summary calculations here.
     # Return n_total, n_valid, and mean_ndvi in a dictionary.
     # Use None for an empty mean so the supplied CLI can reject that analysis.
-    
+
     valid_values = []
     for value in values:
         if math.isfinite(value):
             valid_values.append(value)
-    #n = sum(value != 0 for value in valid_values)
+    # n = sum(value != 0 for value in valid_values)
     n = len(valid_values)
 
     mean = sum(valid_values) / len(valid_values) if valid_values else None
@@ -65,5 +111,5 @@ def summarize(values):
         "n_valid": n,
         "mean_ndvi": mean,
     }
-    
+
     raise NotImplementedError("Extract the summary from analysis.py")
