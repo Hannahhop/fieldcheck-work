@@ -20,8 +20,6 @@ steps:
 
 - uses: astral-sh/setup-uv@v6
 with:
-python-version: "
-3.12"
-
+python-version: "3.12"
 - run: uv build
 - run: uv publish --trusted-publishing always
