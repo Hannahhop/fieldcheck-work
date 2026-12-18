@@ -64,19 +64,36 @@ uv run --locked python examples/inspect_rows.py
 
 # Measurement rules
 
-An observation is usable when:
+Measurement rules
 
-    Quality equals 0.
-    Red and NIR are finite numbers.
-    Both bands are within the interval [0, 1].
-    The sum of Red and NIR is greater than zero.
+An observation is considered usable when all of the following conditions are met:
 
-Quality code 1 excludes an observation. Unknown quality codes raise a ValueError.
+Quality code equals 0.
+Red and NIR reflectance values are finite.
+Both reflectance values are within the interval [0, 1].
+The sum of Red and NIR is greater than zero.
 
-The NDVI calculation is:
+Quality code 1 indicates an excluded observation. Unknown quality codes raise a ValueError.
+
+The NDVI is calculated using:
+
 NDVI=NIR−RedNIR+Red
 
-Invalid observations return NaN.
+The resulting NDVI value is within the range [-1, 1] for valid observations.
+
+Invalid or excluded observations return NaN.
+
+Summary report
+
+The summarize() function:
+
+Counts all input observations (n_total).
+Counts finite, usable NDVI values (n_valid).
+Calculates the arithmetic mean of valid NDVI values (mean_ndvi).
+
+Invalid values (NaN) are excluded from the mean calculation.
+
+If no valid observations are available, the mean is None and the CLI rejects the report request with status code 2.
 
 # Expected result
 
@@ -103,3 +120,29 @@ The fresh clone should install successfully, pass all tests and produce a report
     n_total: 8
     n_valid: 4
     mean_ndvi: approximately 0.25
+
+
+# Package verification
+
+The project can be built and verified using:
+
+powershell
+uv run --locked python scripts/check_project.py --deliver
+
+
+This command performs:
+
+Ruff lint checks.
+Ruff formatting checks.
+Automated tests with coverage.
+API documentation generation.
+Package building.
+Installation and verification of the built wheel in an isolated environment.
+
+A successful delivery check ends with:
+CHECKS PASSED; installed wheel verified
+
+The installed package is tested independently of the source directory.
+
+The generated verification report is saved as:
+reports/wheel.json
