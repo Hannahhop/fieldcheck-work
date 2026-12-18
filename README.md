@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ## Content
 FieldCheck is a small Python package for calculating and summarizing NDVI (Normalized Difference Vegetation Index) measurements from red and near-infrared (NIR) band values.
 
